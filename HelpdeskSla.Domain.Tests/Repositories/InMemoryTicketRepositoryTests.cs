@@ -36,7 +36,7 @@ public class InMemoryTicketRepositoryTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var ticket = await service.CreateTicketAsync(

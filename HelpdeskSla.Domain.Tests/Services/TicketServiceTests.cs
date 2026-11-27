@@ -29,7 +29,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var ticket = await service.CreateTicketAsync(
@@ -51,7 +51,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = await service.CreateTicketAsync(
             "Sunucu çalışmıyor",
@@ -73,7 +73,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
@@ -93,7 +93,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = await service.CreateTicketAsync(
             "Sunucu çalışmıyor",
@@ -117,7 +117,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = await service.CreateTicketAsync(
             "Sunucu çalışmıyor",
@@ -142,7 +142,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var ticket = await service.CreateTicketAsync(
@@ -163,7 +163,7 @@ public class TicketServiceTests
 
         // Act
         var exception = Assert.Throws<ArgumentNullException>(() => 
-            new TicketService(null!, unitOfWork));
+            new TicketService(null!, unitOfWork, TestSlaPolicy.Default, TimeProvider.System));
 
         // Assert
         Assert.Equal("repository", exception.ParamName);
@@ -176,7 +176,7 @@ public class TicketServiceTests
         var repository = new ThrowingTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => 
@@ -196,7 +196,7 @@ public class TicketServiceTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var tickets = await service.GetTicketByIdAsync(999);
@@ -212,7 +212,7 @@ public class TicketServiceTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket1 = new Ticket(
             "Yazıcı Arızası",
@@ -243,7 +243,7 @@ public class TicketServiceTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         using var cts = new CancellationTokenSource();
         cts.Cancel();
@@ -260,7 +260,7 @@ public class TicketServiceTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var ticket = await service.CreateTicketAsync(
@@ -286,7 +286,7 @@ public class TicketServiceTests
         var repository = new InMemoryTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         using var cts = new CancellationTokenSource();
         cts.Cancel();
@@ -314,7 +314,7 @@ public class TicketServiceTests
         var repository = new EfTicketRepository(context);
         var unitOfWork = new EfUnitOfWork(context);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Eski Başlık",
@@ -362,7 +362,7 @@ public class TicketServiceTests
         var repository = new EfTicketRepository(context);
         var unitOfWork = new EfUnitOfWork(context);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act & Assert
         await Assert.ThrowsAsync<KeyNotFoundException>(() =>
@@ -381,7 +381,7 @@ public class TicketServiceTests
         var repository = new EfTicketRepository(context);
         var unitOfWork = new EfUnitOfWork(context);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Eski Başlık",
@@ -412,7 +412,7 @@ public class TicketServiceTests
 
         // Act
         var exception =  Assert.Throws<ArgumentNullException>(() => 
-            new TicketService(repository, null!));
+            new TicketService(repository, null!, TestSlaPolicy.Default, TimeProvider.System));
 
         // Assert
         Assert.Equal("unitOfWork", exception.ParamName);
@@ -425,7 +425,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => 
@@ -442,7 +442,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.GetTicketByIdAsync(9999);
@@ -477,7 +477,7 @@ public class TicketServiceTests
         var repository = new EfTicketRepository(newContext);
         var unitOfWork = new EfUnitOfWork(newContext);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var result = await service.GetTicketByIdAsync(ticketId);
 
@@ -494,7 +494,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.GetAllTicketsAsync();
@@ -510,7 +510,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket1 = new Ticket(
             "Network Issue",
@@ -549,7 +549,7 @@ public class TicketServiceTests
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var parameters = new TicketQueryParameters
         {
@@ -582,7 +582,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var parameters = new TicketQueryParameters
         {
@@ -626,7 +626,7 @@ public class TicketServiceTests
         repository.Tickets.Add(ticket3);
         await unitOfWork.SaveChangesAsync();
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var parameters = new TicketQueryParameters
         {
@@ -648,7 +648,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var parameters = new TicketQueryParameters
@@ -667,7 +667,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -690,7 +690,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var parameters = new TicketQueryParameters
@@ -709,7 +709,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var parameters = new TicketQueryParameters
@@ -728,7 +728,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -753,7 +753,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.AssignTicketAsync(999, 5);
@@ -769,7 +769,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -796,7 +796,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -825,7 +825,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -853,7 +853,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.StartProgressAsync(999);
@@ -869,7 +869,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -895,7 +895,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -924,7 +924,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.WaitForCustomerAsync(999);
@@ -940,7 +940,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -968,7 +968,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -998,7 +998,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.ResumeProgressAsync(999);
@@ -1014,7 +1014,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -1043,7 +1043,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -1074,7 +1074,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.ResolveTicketAsync(999);
@@ -1090,7 +1090,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -1122,7 +1122,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -1160,7 +1160,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var result = await service.CloseTicketAsync(999);
@@ -1176,7 +1176,7 @@ public class TicketServiceTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         var ticket = new Ticket(
             "Network connection problem",
@@ -1211,9 +1211,9 @@ public class TicketServiceTests
     public async Task GetPagedTicketsAsync_NullParameters_ThrowsArgumentNullException()
     {
         // Arrange
-        var repositoy = new FakeTicketRepository();
+        var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repositoy, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
         // Act
         var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => 

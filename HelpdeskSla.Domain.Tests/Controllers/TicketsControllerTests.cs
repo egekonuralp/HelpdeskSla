@@ -32,7 +32,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -65,7 +65,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -104,7 +104,7 @@ public class TicketsControllerTests
         repository.Tickets.Add(ticket1);
         repository.Tickets.Add(ticket2);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -137,7 +137,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -189,7 +189,7 @@ public class TicketsControllerTests
         repository.Tickets.Add(ticket3);
         repository.Tickets.Add(ticket4);
 
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -221,7 +221,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -242,7 +242,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -262,7 +262,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var parameters = new TicketQueryParameters
@@ -281,7 +281,7 @@ public class TicketsControllerTests
     {
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -313,7 +313,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var request = new AssignTicketRequest
@@ -335,7 +335,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var request = new AssignTicketRequest
@@ -357,7 +357,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -392,7 +392,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var request = new AssignTicketRequest
@@ -414,7 +414,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -431,7 +431,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -460,7 +460,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -477,7 +477,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -494,7 +494,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -521,7 +521,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -551,7 +551,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -568,7 +568,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -585,7 +585,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -614,7 +614,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -645,7 +645,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -662,7 +662,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -679,7 +679,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -709,7 +709,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -740,7 +740,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -757,7 +757,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -774,7 +774,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -807,7 +807,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -846,7 +846,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -863,7 +863,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         // Act
@@ -880,7 +880,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -919,7 +919,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var request = new UpdateTicketTitleRequest
@@ -942,7 +942,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var request = new UpdateTicketTitleRequest
@@ -965,7 +965,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -1004,7 +1004,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -1038,7 +1038,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new ThrowingUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(
@@ -1071,7 +1071,7 @@ public class TicketsControllerTests
         // Arrange
         var repository = new FakeTicketRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new TicketService(repository, unitOfWork);
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
         var controller = new TicketsController(service);
 
         var ticket = new Ticket(

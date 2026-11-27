@@ -637,7 +637,7 @@ public class EfTicketRepositoryTests
                 var repository = new EfTicketRepository(updateContext);
                 var unitOfWork = new EfUnitOfWork(updateContext);
 
-                var service = new TicketService(repository, unitOfWork);
+                var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
                 await Assert.ThrowsAsync<TicketConcurrencyException>(() =>
                     service.UpdateTicketTitleAsync(ticketId, "Personel A Güncelledi", oldRowVersion));
@@ -698,7 +698,7 @@ public class EfTicketRepositoryTests
                 var repository = new EfTicketRepository(updateContext);
                 var unitOfWork = new EfUnitOfWork(updateContext);
 
-                var service = new TicketService(repository, unitOfWork);
+                var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
 
                 await service.UpdateTicketTitleAsync(ticketId, "Yeni Başlık", oldRowVersion);
             }

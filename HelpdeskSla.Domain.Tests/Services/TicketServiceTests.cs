@@ -1,5 +1,6 @@
 ﻿using HelpdeskSla.Api.Controllers;
 using HelpdeskSla.Application.Common;
+using HelpdeskSla.Application.Common.Options;
 using HelpdeskSla.Application.Services;
 using HelpdeskSla.Domain.Entities;
 using HelpdeskSla.Domain.Enums;
@@ -9,6 +10,8 @@ using HelpdeskSla.Infrastructure.Persistence;
 using HelpdeskSla.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
 namespace HelpdeskSla.Domain.Tests.Services;
@@ -1221,5 +1224,59 @@ public class TicketServiceTests
     
         // Assert
         Assert.Equal("parameters", exception.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_NullSlaPolicy_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var repository = new FakeTicketRepository();
+
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            new TicketService(repository, unitOfWork, null!, TimeProvider.System));
+
+        // Assert
+        Assert.Equal("slaPolicy", exception.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_NullTimeProvider_ShouldThrowArgumentNullException()
+    {
+        // Arrange
+        var unitOfWork = new FakeUnitOfWork();
+        var repository = new FakeTicketRepository();
+
+        // Act
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            new TicketService(repository, unitOfWork, TestSlaPolicy.Default, null!));
+
+        // Assert
+        Assert.Equal("timeProvider", exception.ParamName);
+    }
+
+    [Fact]
+    public async Task CreateTicketAsync_UsesConfiguredSlaTarget()
+    {
+        // Arrange
+        var startTime = new DateTimeOffset(2026, 11, 27, 10, 0, 0, TimeSpan.Zero);
+        var fakeTime = new FakeTimeProvider(startTime);
+
+        var slaPolicy = new SlaPolicy(Options.Create(new SlaOptions
+        {
+            CriticalHours = 4,
+        }));
+
+        var service = new TicketService(new FakeTicketRepository(), new FakeUnitOfWork(), slaPolicy, fakeTime);
+
+        // Act
+        var ticket = await service.CreateTicketAsync(
+            "Sunucu çalışmıyor.",
+            "Üretim sunucusuna erişilemiyor",
+            TicketPriority.Critical);
+
+        // Assert
+        Assert.Equal(startTime.AddHours(4), ticket.SlaDeadline);
     }
 }

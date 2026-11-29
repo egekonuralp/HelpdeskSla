@@ -16,6 +16,8 @@ public class DependencyInjectionTests
 
         services.AddTransient<ITicketRepository, FakeTicketRepository>();
         services.AddTransient<IUnitOfWork, FakeUnitOfWork>();
+        services.AddSingleton(TestSlaPolicy.Default);
+        services.AddSingleton(TimeProvider.System);
         services.AddTransient<TicketService>();
 
         using var provider = services.BuildServiceProvider();

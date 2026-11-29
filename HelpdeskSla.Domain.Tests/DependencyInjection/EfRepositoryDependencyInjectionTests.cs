@@ -4,6 +4,7 @@ using HelpdeskSla.Domain.Entities;
 using HelpdeskSla.Domain.Enums;
 using HelpdeskSla.Infrastructure.Persistence;
 using HelpdeskSla.Infrastructure.Repositories;
+using HelpdeskSla.Domain.Tests.Fakes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static System.Formats.Asn1.AsnWriter;
@@ -21,6 +22,8 @@ public class EfRepositoryDependencyInjectionTests
         services.AddDbContext<HelpdeskDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
         services.AddScoped<ITicketRepository, EfTicketRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddSingleton(TestSlaPolicy.Default);
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<TicketService>();
 
         using var provider = services.BuildServiceProvider();
@@ -150,7 +153,8 @@ public class EfRepositoryDependencyInjectionTests
 
         services.AddScoped<ITicketRepository, EfTicketRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
-
+        services.AddSingleton(TestSlaPolicy.Default);
+        services.AddSingleton(TimeProvider.System);
         services.AddTransient<TicketService>();
 
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions

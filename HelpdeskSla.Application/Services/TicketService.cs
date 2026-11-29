@@ -9,11 +9,15 @@ public class TicketService
 {
     private readonly ITicketRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ISlaPolicy _slaPolicy;
+    private readonly TimeProvider _timeProvider;
 
-    public TicketService(ITicketRepository repository, IUnitOfWork unitOfWork)
+    public TicketService(ITicketRepository repository, IUnitOfWork unitOfWork, ISlaPolicy slaPolicy, TimeProvider timeProvider)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+        _slaPolicy = slaPolicy ?? throw new ArgumentNullException(nameof(slaPolicy));
+        _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider)); 
     }
 
     public void AssignTicket(Ticket ticket, int userId)
@@ -33,10 +37,10 @@ public class TicketService
 
     public async Task<Ticket> CreateTicketAsync(string title, string description, TicketPriority priority, CancellationToken cancellationToken = default)
     {
-        var ticket = new Ticket(title, description, priority);
+        var slaTarget = _slaPolicy.GetSlaTarget(priority);
+        var ticket = new Ticket(title, description, priority, slaTarget, _timeProvider);
 
         await _repository.AddAsync(ticket, cancellationToken);
-
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ticket; 

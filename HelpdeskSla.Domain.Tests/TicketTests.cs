@@ -1735,5 +1735,51 @@ namespace HelpdeskSla.Domain.Tests
             // Assert
             Assert.Equal("slaTarget", exception.ParamName);
         }
+
+        [Fact]
+        public void ChangePriority_WithCustomSlaTarget_UpdatesSlaDeadline()
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 11, 27, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor.",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.Medium,
+                fakeTime);
+
+            var newSlaTarget = TimeSpan.FromHours(4);
+
+            // Act
+            ticket.ChangePriority(TicketPriority.Critical, newSlaTarget);
+
+            // Assert
+            Assert.Equal(TicketPriority.Critical, ticket.Priority);
+            Assert.Equal(startTime.AddHours(4), ticket.SlaDeadline);
+            Assert.Equal(newSlaTarget, ticket.SlaTarget);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void ChangePriority_WithNonPositiveSlaTarget_ThrowsArgumentOutOfRangeException(int hours)
+        {
+            // Arrange
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor.",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.Medium);
+
+            var originalPriority = ticket.Priority;
+
+            // Act 
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+                ticket.ChangePriority(TicketPriority.Critical, TimeSpan.FromHours(hours)));
+
+            // Assert
+            Assert.Equal("newSlaTarget", exception.ParamName);
+            Assert.Equal(originalPriority, ticket.Priority);
+        }
     }
 }

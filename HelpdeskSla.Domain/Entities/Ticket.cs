@@ -230,11 +230,16 @@ namespace HelpdeskSla.Domain.Entities
             return elapsedTime > SlaTarget;
         }
 
-        public void ChangePriority(TicketPriority newPriority)
+        public void ChangePriority(TicketPriority newPriority, TimeSpan newSlaTarget)
         {
             if (!Enum.IsDefined(newPriority))
             {
-                throw new ArgumentOutOfRangeException(nameof(newPriority), "Invalid ticket priority.");
+                throw new ArgumentOutOfRangeException(nameof(newPriority), "Invalid ticket priority."); 
+            }
+
+            if (newSlaTarget <= TimeSpan.Zero)
+            {
+                throw new ArgumentOutOfRangeException(nameof(newSlaTarget), "SLA target must be a positive time span.");
             }
 
             EnsureTicketIsEditable("The priority of a resolved or closed ticket cannot be changed.");
@@ -245,7 +250,17 @@ namespace HelpdeskSla.Domain.Entities
             }
 
             Priority = newPriority;
-            SlaDeadline = CreatedAt + GetDefaultSlaTarget(newPriority);
+            SlaDeadline = CreatedAt + newSlaTarget;
+        }
+
+        public void ChangePriority(TicketPriority newPriority)
+        {
+            if (!Enum.IsDefined(newPriority))
+            {
+                throw new ArgumentOutOfRangeException(nameof(newPriority), "Invalid ticket priority.");
+            }
+
+            ChangePriority(newPriority, GetDefaultSlaTarget(newPriority));
         }
 
         public void UpdateTitle(string newTitle)

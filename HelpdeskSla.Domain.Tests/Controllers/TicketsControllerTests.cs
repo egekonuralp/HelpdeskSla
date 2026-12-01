@@ -1099,4 +1099,119 @@ public class TicketsControllerTests
         Assert.Equal(0, unitOfWork.SaveChangesCallCount);
         Assert.Equal("Original title", ticket.Title);
     }
+
+    [Fact]
+    public async Task ChangePriority_ValidRequest_ReturnsNoContent()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+        var controller = new TicketsController(service);
+
+        var ticket = new Ticket(
+            "Network connection problem",
+            "User cannot connect to the network",
+            TicketPriority.Medium);
+
+        SetTicketId(ticket, 15);
+        repository.Tickets.Add(ticket);
+
+        var request = new ChangeTicketPriorityRequest
+        {
+            Priority = TicketPriority.Critical
+        };
+
+        // Act
+        var result = await controller.ChangePriority(ticket.Id, request, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        Assert.Equal(TicketPriority.Critical, ticket.Priority);
+        Assert.Equal(1, unitOfWork.SaveChangesCallCount);
+    }
+
+    [Fact]
+    public async Task ChangePriority_MissingPriority_ReturnsBadRequestWithoutChanging()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+        var controller = new TicketsController(service);
+
+        var ticket = new Ticket(
+            "Network connection problem",
+            "User cannot connect to the network",
+            TicketPriority.Critical);
+
+        SetTicketId(ticket, 15);
+        repository.Tickets.Add(ticket);
+
+        var request = new ChangeTicketPriorityRequest
+        {
+            Priority = null
+        };
+
+        // Act
+        var result = await controller.ChangePriority(ticket.Id, request, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal(TicketPriority.Critical, ticket.Priority);
+        Assert.Equal(0, unitOfWork.SaveChangesCallCount);
+    }
+
+    [Fact]
+    public async Task ChangePriority_TicketNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+        var controller = new TicketsController(service);
+
+        var request = new ChangeTicketPriorityRequest
+        {
+            Priority = TicketPriority.Critical
+        };
+
+        // Act
+        var result = await controller.ChangePriority(999, request, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<NotFoundObjectResult>(result);
+        Assert.Equal(0, unitOfWork.SaveChangesCallCount);
+    }
+
+    [Fact]
+    public async Task ChangePriority_ToLow_ReturnsNoContent()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+        var controller = new TicketsController(service);
+
+        var ticket = new Ticket(
+            "Network connection problem",
+            "User cannot connect to the network",
+            TicketPriority.Critical);
+
+        SetTicketId(ticket, 15);
+        repository.Tickets.Add(ticket);
+
+        var request = new ChangeTicketPriorityRequest
+        {
+            Priority = TicketPriority.Low
+        };
+
+        // Act
+        var result = await controller.ChangePriority(ticket.Id, request, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        Assert.Equal(TicketPriority.Low, ticket.Priority);
+        Assert.Equal(1, unitOfWork.SaveChangesCallCount);
+    }
 }

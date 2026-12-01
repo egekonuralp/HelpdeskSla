@@ -216,4 +216,22 @@ public class TicketService
 
         return true;
     }
+
+    public async Task<bool> ChangePriorityAsync(int ticketId, TicketPriority newPriority, CancellationToken cancellationToken = default)
+    {
+        var ticket = await _repository.GetByIdAsync(ticketId, cancellationToken);
+
+        if (ticket is null)
+        {
+            return false;
+        }
+
+        var newSlaTarget = _slaPolicy.GetSlaTarget(newPriority);
+
+        ticket.ChangePriority(newPriority, newSlaTarget);
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
 }

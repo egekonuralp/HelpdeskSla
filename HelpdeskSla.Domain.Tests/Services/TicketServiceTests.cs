@@ -1279,4 +1279,84 @@ public class TicketServiceTests
         // Assert
         Assert.Equal(startTime.AddHours(4), ticket.SlaDeadline);
     }
+
+    [Fact]
+    public async Task ChangePriorityAsync_ExistingTicket_UsesConfiguredSlaTargetAndSaves()
+    {
+        // Arrange
+        var startTime = new DateTimeOffset(2026, 11, 27, 10, 0, 0, TimeSpan.Zero);
+        var fakeTime = new FakeTimeProvider(startTime);
+
+        var slaPolicy = new SlaPolicy(Options.Create(new SlaOptions
+        {
+            CriticalHours = 4,
+        }));
+
+        var repositoy = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repositoy, unitOfWork, slaPolicy, fakeTime);
+
+        var ticket = new Ticket(
+            "Sunucu çalışmıyor.",
+            "Üretim sunucusuna erişilemiyor",
+            TicketPriority.Medium,
+            fakeTime);
+
+        SetTicketId(ticket, 1);
+        repositoy.Tickets.Add(ticket);
+
+        // Act
+        var result = await service.ChangePriorityAsync(ticket.Id, TicketPriority.Critical);
+
+        // Assert
+        Assert.True(result);
+        Assert.Equal(TicketPriority.Critical, ticket.Priority);
+        Assert.Equal(startTime.AddHours(4), ticket.SlaDeadline);
+        Assert.Equal(1, unitOfWork.SaveChangesCallCount);
+    }
+
+    [Fact]
+    public async Task ChangePriorityAsync_TicketNotFound_ReturnsFalseWithoutSaving()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+
+        // Act
+        var result = await service.ChangePriorityAsync(999, TicketPriority.Critical);
+
+        // Assert
+        Assert.False(result);
+        Assert.Equal(0, unitOfWork.SaveChangesCallCount);
+    }
+
+    [Fact]
+    public async Task ChangePriorityAsync_ResolvedTicket_ThrowsWithoutSaving()
+    {
+        // Arrange
+        var repository = new FakeTicketRepository();
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new TicketService(repository, unitOfWork, TestSlaPolicy.Default, TimeProvider.System);
+
+        var ticket = new Ticket(
+            "Sunucu çalışmıyor.",
+            "Üretim sunucusuna erişilemiyor",
+            TicketPriority.Medium);
+
+        ticket.Assign(5);
+        ticket.StartProgress();
+        ticket.Resolve();
+
+        SetTicketId(ticket, 15);
+        repository.Tickets.Add(ticket);
+
+        // Act
+        await Assert.ThrowsAsync<TicketInvalidStateException>(() =>
+            service.ChangePriorityAsync(ticket.Id, TicketPriority.Critical));
+
+        // Assert
+        Assert.Equal(TicketPriority.Medium, ticket.Priority);
+        Assert.Equal(0, unitOfWork.SaveChangesCallCount);
+    }
 }

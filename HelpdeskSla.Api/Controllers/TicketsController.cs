@@ -303,6 +303,42 @@ public class TicketsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:int}/change-priority")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangePriority(int id, [FromBody] ChangeTicketPriorityRequest request, CancellationToken cancellationToken = default)
+    {
+        if (id <= 0)
+        {
+            return BadRequest(new
+            {
+                Message = "Ticket Id must be greater than 0."
+            });
+        }
+
+        if (request is null || !request.Priority.HasValue)
+        {
+            return BadRequest(new
+            {
+                Message = "Priority is required."
+            });
+        }
+
+        var changed = await _ticketService.ChangePriorityAsync(id, request.Priority.Value, cancellationToken);
+
+        if (!changed)
+        {
+            return NotFound(new
+            {
+                Message = "Ticket not found."
+            });
+        }
+
+        return NoContent();
+    }
+
     [HttpPut("{id:int}/title")]
     [ProducesResponseType(typeof(TicketResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

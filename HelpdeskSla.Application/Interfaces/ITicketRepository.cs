@@ -22,4 +22,6 @@ public interface ITicketRepository
     Task AddAuditLogAsync(TicketAuditLog auditLog, CancellationToken cancellationToken = default);
 
     Task<PagedResult<Ticket>> GetPagedAsync(TicketQueryParameters parameters, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Ticket>> GetOverdueUnescalatedAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default);
 }

@@ -40,6 +40,9 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTimeOffset?>("EscalatedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 
@@ -64,6 +67,8 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SlaDeadline");
 
                     b.ToTable("Tickets", (string)null);
                 });

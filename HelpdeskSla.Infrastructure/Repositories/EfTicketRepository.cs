@@ -2,6 +2,7 @@
 using HelpdeskSla.Application.Exceptions;
 using HelpdeskSla.Application.Interfaces;
 using HelpdeskSla.Domain.Entities;
+using HelpdeskSla.Domain.Enums;
 using HelpdeskSla.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -159,5 +160,21 @@ public class EfTicketRepository : ITicketRepository
                 .ToListAsync(cancellationToken);
 
         return new PagedResult<Ticket>(items, parameters.PageNumber, parameters.PageSize, totalCount);
+    }
+
+    public async Task<IReadOnlyList<Ticket>> GetOverdueUnescalatedAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default)
+    {
+        if (batchSize <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(batchSize));
+        }
+
+        return await _context.Tickets
+            .Where(t => t.SlaDeadline < now)
+            .Where(t => t.EscalatedAt == null)
+            .Where(t => t.Status != TicketStatus.Resolved && t.Status != TicketStatus.Closed)
+            .OrderBy(t => t.SlaDeadline)
+            .Take(batchSize)
+            .ToListAsync(cancellationToken);
     }
 }

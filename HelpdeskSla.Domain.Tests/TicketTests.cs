@@ -1781,5 +1781,133 @@ namespace HelpdeskSla.Domain.Tests
             Assert.Equal("newSlaTarget", exception.ParamName);
             Assert.Equal(originalPriority, ticket.Priority);
         }
+
+        [Fact]
+        public void Escalate_OverdueTicket_SetsEscalatedAt()
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.High,
+                fakeTime);
+
+            var now = startTime.AddHours(9);
+
+            // Act
+            ticket.Escalate(now);
+
+            // Assert
+            Assert.True(ticket.IsEscalated);
+            Assert.Equal(now, ticket.EscalatedAt);
+        }
+
+        [Fact]
+        public void Escalate_AlreadyEscalated_KeepsFirstEscalationTime()
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.High,
+                fakeTime);
+
+            var firstEscalationTime = startTime.AddHours(9);
+            var secondEscalationTime = startTime.AddHours(10);
+
+            ticket.Escalate(firstEscalationTime);
+
+            // Act
+            ticket.Escalate(secondEscalationTime);
+
+            // Assert
+            Assert.Equal(firstEscalationTime, ticket.EscalatedAt);
+        }
+
+        [Theory]
+        [InlineData(5)]   
+        [InlineData(8)]   
+        public void Escalate_NotOverdue_ThrowsTicketInvalidStateException(int hoursAfterCreation)
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.High,
+                fakeTime);
+
+            var now = startTime.AddHours(hoursAfterCreation);
+
+            // Act
+            Assert.Throws<TicketInvalidStateException>(() =>
+                ticket.Escalate(now));
+
+            // Assert
+            Assert.False(ticket.IsEscalated);
+        }
+
+        [Fact]
+        public void Escalate_ResolvedTicket_ThrowsTicketInvalidStateException()
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.High,
+                fakeTime);
+
+            ticket.Assign(5);
+            ticket.StartProgress();
+            ticket.Resolve();
+
+            var now = startTime.AddHours(9);
+
+            // Act & Assert
+            Assert.Throws<TicketInvalidStateException>(() =>
+                ticket.Escalate(now));
+
+            Assert.False(ticket.IsEscalated);
+        }
+
+        [Fact]
+        public void Escalate_EscalatedThenResolved_DoesNotThrow()
+        {
+            // Arrange
+            var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+            var fakeTime = new FakeTimeProvider(startTime);
+
+            var ticket = new Ticket(
+                "Sunucu çalışmıyor",
+                "Üretim sunucusuna erişilemiyor",
+                TicketPriority.High,
+                fakeTime);
+
+            var escalationTime = startTime.AddHours(9);
+            ticket.Escalate(escalationTime);
+
+            ticket.Assign(5);
+            ticket.StartProgress();
+            ticket.Resolve();
+
+            // Act
+            var exception = Record.Exception(() => 
+                ticket.Escalate(startTime.AddHours(10)));
+
+            // Assert
+            Assert.Null(exception);
+            Assert.Equal(escalationTime, ticket.EscalatedAt);
+        }
     }
 }

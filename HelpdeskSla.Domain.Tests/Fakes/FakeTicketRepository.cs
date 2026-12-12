@@ -1,6 +1,7 @@
 ﻿using HelpdeskSla.Application.Common;
 using HelpdeskSla.Application.Interfaces;
 using HelpdeskSla.Domain.Entities;
+using HelpdeskSla.Domain.Enums;
 
 namespace HelpdeskSla.Domain.Tests.Fakes;
 
@@ -136,6 +137,24 @@ public class FakeTicketRepository : ITicketRepository
                 .ToList();
 
         return Task.FromResult(new PagedResult<Ticket>(items, parameters.PageNumber, parameters.PageSize, totalCount));
+    }
+
+    public Task<IReadOnlyList<Ticket>> GetOverdueUnescalatedAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default)
+    {
+        if (batchSize <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(batchSize));
+        }
+
+        IReadOnlyList<Ticket> result = Tickets
+            .Where(ticket => ticket.SlaDeadline < now)
+            .Where(ticket => !ticket.IsEscalated)
+            .Where(ticket => ticket.Status != TicketStatus.Resolved && ticket.Status != TicketStatus.Closed)
+            .OrderBy(ticket => ticket.SlaDeadline)
+            .Take(batchSize)
+            .ToList();
+
+        return Task.FromResult(result);
     }
 }
 

@@ -53,4 +53,9 @@ public class ThrowingTicketRepository : ITicketRepository
     {
         throw new InvalidOperationException("Simulated repository failure.");
     }
+
+    public Task<IReadOnlyList<Ticket>> GetOverdueUnescalatedAsync(DateTimeOffset now, int batchSize, CancellationToken cancellationToken = default)
+    {
+        throw new InvalidOperationException("Simulated repository failure.");
+    }
 }

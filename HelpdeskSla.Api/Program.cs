@@ -3,6 +3,8 @@ using HelpdeskSla.Application.Services;
 using HelpdeskSla.Infrastructure.Persistence;
 using HelpdeskSla.Infrastructure.Repositories;
 using HelpdeskSla.Api.ExceptionHandling;
+using HelpdeskSla.Api.BackgroundServices;
+using HelpdeskSla.Infrastructure.Notifications;
 using Microsoft.EntityFrameworkCore;
 using HelpdeskSla.Application.Common.Options;
 
@@ -31,6 +33,19 @@ builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 builder.Services.AddScoped<TicketService>();
 builder.Services.AddSingleton<ISlaPolicy, SlaPolicy>();
 builder.Services.AddSingleton(TimeProvider.System);
+
+// SLA Escalation
+builder.Services
+    .AddOptions<EscalationOptions>()
+    .Bind(builder.Configuration.GetSection(EscalationOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddScoped<IEscalationNotificationRepository, EfEscalationNotificationRepository>();
+builder.Services.AddScoped<IEscalationNotifier, LoggingEscalationNotifier>();
+builder.Services.AddScoped<EscalationService>();
+builder.Services.AddScoped<EscalationNotificationDispatcher>();
+builder.Services.AddHostedService<SlaEscalationWorker>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

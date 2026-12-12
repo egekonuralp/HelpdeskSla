@@ -22,6 +22,39 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("HelpdeskSla.Domain.Entities.EscalationNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SentAt");
+
+                    b.HasIndex("TicketId");
+
+                    b.ToTable("EscalationNotifications", (string)null);
+                });
+
             modelBuilder.Entity("HelpdeskSla.Domain.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
@@ -39,6 +72,9 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("EscalatedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<int>("Priority")
                         .HasColumnType("int");
@@ -64,6 +100,8 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SlaDeadline");
 
                     b.ToTable("Tickets", (string)null);
                 });
@@ -97,6 +135,17 @@ namespace HelpdeskSla.Infrastructure.Persistence.Migrations
                     b.HasIndex("TicketId");
 
                     b.ToTable("TicketAuditLogs", (string)null);
+                });
+
+            modelBuilder.Entity("HelpdeskSla.Domain.Entities.EscalationNotification", b =>
+                {
+                    b.HasOne("HelpdeskSla.Domain.Entities.Ticket", "Ticket")
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("HelpdeskSla.Domain.Entities.TicketAuditLog", b =>

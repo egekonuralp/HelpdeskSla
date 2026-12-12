@@ -1327,4 +1327,61 @@ public class EfTicketRepositoryTests
             Assert.Equal(startTime.AddHours(8), savedTicket.SlaDeadline);
         }
     }
+
+    [Fact]
+    public async Task GetOverdueUnescalatedAsync_ReturnsOnlyOverdueOpenUnescalatedTickets()
+    {
+        // Arrange
+        var startTime = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+        var fakeTime = new FakeTimeProvider(startTime);
+        var now = startTime.AddHours(9);
+        var options = new DbContextOptionsBuilder<HelpdeskDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        var overdueOpen = new Ticket(
+            "Overdue open",
+            "Açıklama",
+            TicketPriority.High,
+            fakeTime);
+
+        var notOverdue = new Ticket(
+            "Not overdue",
+            "Açıklama",
+            TicketPriority.Low,
+            fakeTime);
+
+        var overdueResolved = new Ticket(
+            "Overdue resolved",
+            "Açıklama",
+            TicketPriority.High,
+            fakeTime);
+
+        overdueResolved.Assign(5);
+        overdueResolved.StartProgress();
+        overdueResolved.Resolve();
+
+        var alreadyEscalated = new Ticket(
+            "Already escalated",
+            "Açıklama",
+            TicketPriority.High,
+            fakeTime);
+
+        alreadyEscalated.Escalate(now);
+
+        using (var context = new HelpdeskDbContext(options))
+        {
+            context.Tickets.AddRange(overdueOpen, notOverdue, overdueResolved, alreadyEscalated);
+            await context.SaveChangesAsync();
+        }
+
+        // Act
+        using var queryContext = new HelpdeskDbContext(options);
+        var repository = new EfTicketRepository(queryContext);
+        var result = await repository.GetOverdueUnescalatedAsync(now, batchSize: 100);
+
+        // Assert
+        var ticket = Assert.Single(result);
+        Assert.Equal("Overdue open", ticket.Title);
+    }
 }

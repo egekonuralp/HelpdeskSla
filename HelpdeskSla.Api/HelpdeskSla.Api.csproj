@@ -15,4 +15,8 @@
 		<ProjectReference Include="..\HelpdeskSla.Infrastructure\HelpdeskSla.Infrastructure.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="HelpdeskSla.Domain.Tests" />
+	</ItemGroup>
+
 </Project>

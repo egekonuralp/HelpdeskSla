@@ -37,11 +37,18 @@ public class TicketConfiguration : IEntityTypeConfiguration<Ticket>
         builder.Property(ticket => ticket.RowVersion)
             .IsRowVersion();
 
-        builder.Ignore(ticket => ticket.ResolutionTime);
         builder.Property(ticket => ticket.SlaDeadline)
             .IsRequired();
+
+        builder.Property(ticket => ticket.EscalatedAt)
+            .IsRequired(false);
+
+        builder.Ignore(ticket => ticket.ResolutionTime);
         builder.Ignore(ticket => ticket.RemainingSlaTime);
         builder.Ignore(ticket => ticket.IsSlaBreached);
         builder.Ignore(ticket => ticket.SlaStatus);
+        builder.Ignore(ticket => ticket.IsEscalated);
+
+        builder.HasIndex(ticket => ticket.SlaDeadline);
     }
 }

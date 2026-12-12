@@ -1,5 +1,6 @@
 ﻿using HelpdeskSla.Domain.Enums;
 using HelpdeskSla.Domain.Exceptions;
+using Microsoft.VisualBasic;
 
 namespace HelpdeskSla.Domain.Entities
 {
@@ -53,7 +54,11 @@ namespace HelpdeskSla.Domain.Entities
         public TimeSpan SlaTarget => SlaDeadline - CreatedAt;
 
         public DateTimeOffset SlaDeadline { get; private set; }
-        
+
+        public DateTimeOffset? EscalatedAt { get; private set; }
+
+        public bool IsEscalated => EscalatedAt != null;
+
         public TimeSpan? RemainingSlaTime
         {
             get
@@ -216,6 +221,26 @@ namespace HelpdeskSla.Domain.Entities
             }
 
             Status = TicketStatus.Closed;
+        }
+
+        public void Escalate(DateTimeOffset now)
+        {
+            if (IsEscalated)
+            {
+                return;
+            }
+
+            if (Status == TicketStatus.Resolved || Status == TicketStatus.Closed)
+            {
+                throw new TicketInvalidStateException("A resolved or closed ticket cannot be escalated.");
+            }
+
+            if (now <= SlaDeadline)
+            {
+                throw new TicketInvalidStateException("Only overdue tickets can be escalated.");
+            }
+
+            EscalatedAt = now;
         }
 
         public bool IsCurrentlyOverdue()
